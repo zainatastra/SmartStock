@@ -1,0 +1,106 @@
+import tkinter as tk
+from tkinter import ttk
+
+
+class DashboardView:
+    def __init__(
+        self,
+        root: tk.Tk,
+        user: dict,
+    ) -> None:
+        self.root = root
+        self.user = user
+
+        self.root.title(
+            "SmartStock – Inventory and Sales Management System"
+        )
+        self.root.geometry("1100x700")
+        self.root.minsize(900, 600)
+
+        self.frame = ttk.Frame(root, padding=30)
+        self.frame.pack(fill="both", expand=True)
+
+        title_label = ttk.Label(
+            self.frame,
+            text="SmartStock Dashboard",
+            font=("Arial", 24, "bold"),
+        )
+        title_label.pack(pady=(20, 8))
+
+        welcome_label = ttk.Label(
+            self.frame,
+            text=f"Welcome, {user['full_name']}",
+            font=("Arial", 13),
+        )
+        welcome_label.pack()
+
+        role_label = ttk.Label(
+            self.frame,
+            text=f"Role: {user['role'].title()}",
+            font=("Arial", 11),
+        )
+        role_label.pack(pady=(4, 25))
+
+        student_label = ttk.Label(
+            self.frame,
+            text="ZAIN UL ABIDEEN - FA21-BSSE-177",
+            font=("Arial", 9),
+        )
+        student_label.pack(pady=(0, 25))
+
+        menu_frame = ttk.Frame(self.frame)
+        menu_frame.pack()
+
+        modules = [
+            "Products",
+            "Categories",
+            "Suppliers",
+            "Customers",
+            "Stock Management",
+            "Sales and Invoices",
+            "Reports",
+            "User Management",
+        ]
+
+        for index, module_name in enumerate(modules):
+            button = ttk.Button(
+                menu_frame,
+                text=module_name,
+                width=24,
+                command=lambda name=module_name: self.open_module(name),
+            )
+
+            button.grid(
+                row=index // 2,
+                column=index % 2,
+                padx=10,
+                pady=10,
+                ipadx=10,
+                ipady=8,
+            )
+
+        logout_button = ttk.Button(
+            self.frame,
+            text="Logout",
+            command=self.logout,
+        )
+        logout_button.pack(pady=30)
+
+    def open_module(self, module_name: str) -> None:
+        print(f"Opening module: {module_name}")
+
+    def logout(self) -> None:
+        self.frame.destroy()
+
+        from app.views.login_view import LoginView
+
+        LoginView(
+            self.root,
+            self.open_dashboard,
+        )
+
+    def open_dashboard(self, user: dict) -> None:
+        DashboardView(
+            self.root,
+            user,
+        )
