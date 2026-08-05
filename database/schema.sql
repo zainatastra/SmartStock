@@ -1,3 +1,4 @@
+CREATE DATABASE IF NOT EXISTS smartstock_db;
 USE smartstock_db;
 
 CREATE TABLE users (
@@ -23,10 +24,10 @@ CREATE TABLE categories (
 
 CREATE TABLE suppliers (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(120) NOT NULL,
-    contact_person VARCHAR(100),
+    name VARCHAR(150) NOT NULL,
+    contact_person VARCHAR(150),
     phone VARCHAR(30),
-    email VARCHAR(120),
+    email VARCHAR(150),
     address VARCHAR(255),
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -36,10 +37,11 @@ CREATE TABLE suppliers (
 
 CREATE TABLE customers (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(120) NOT NULL,
+    name VARCHAR(150) NOT NULL,
     phone VARCHAR(30),
-    email VARCHAR(120),
+    email VARCHAR(150),
     address VARCHAR(255),
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP
@@ -49,12 +51,12 @@ CREATE TABLE products (
     id INT AUTO_INCREMENT PRIMARY KEY,
     category_id INT NOT NULL,
     supplier_id INT,
-    sku VARCHAR(50) NOT NULL UNIQUE,
+    sku VARCHAR(100) NOT NULL UNIQUE,
     name VARCHAR(150) NOT NULL,
     description VARCHAR(255),
-    cost_price DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+    purchase_price DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
     sale_price DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
-    stock_quantity INT NOT NULL DEFAULT 0,
+    quantity INT NOT NULL DEFAULT 0,
     reorder_level INT NOT NULL DEFAULT 5,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -73,14 +75,14 @@ CREATE TABLE products (
         ON UPDATE CASCADE
         ON DELETE SET NULL,
 
-    CONSTRAINT chk_products_cost_price
-        CHECK (cost_price >= 0),
+    CONSTRAINT chk_products_purchase_price
+        CHECK (purchase_price >= 0),
 
     CONSTRAINT chk_products_sale_price
         CHECK (sale_price >= 0),
 
-    CONSTRAINT chk_products_stock
-        CHECK (stock_quantity >= 0),
+    CONSTRAINT chk_products_quantity
+        CHECK (quantity >= 0),
 
     CONSTRAINT chk_products_reorder
         CHECK (reorder_level >= 0)
@@ -90,7 +92,11 @@ CREATE TABLE stock_transactions (
     id INT AUTO_INCREMENT PRIMARY KEY,
     product_id INT NOT NULL,
     supplier_id INT,
-    transaction_type ENUM('stock_in', 'stock_out', 'adjustment') NOT NULL,
+    transaction_type ENUM(
+        'stock_in',
+        'stock_out',
+        'adjustment'
+    ) NOT NULL,
     quantity INT NOT NULL,
     unit_cost DECIMAL(12, 2),
     reference_note VARCHAR(255),
@@ -116,10 +122,13 @@ CREATE TABLE stock_transactions (
         ON DELETE RESTRICT,
 
     CONSTRAINT chk_stock_quantity
-        CHECK (quantity > 0),
+        CHECK (quantity >= 0),
 
     CONSTRAINT chk_stock_unit_cost
-        CHECK (unit_cost IS NULL OR unit_cost >= 0)
+        CHECK (
+            unit_cost IS NULL
+            OR unit_cost >= 0
+        )
 );
 
 CREATE TABLE sales (
@@ -130,8 +139,15 @@ CREATE TABLE sales (
     discount DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
     grand_total DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
     amount_paid DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
-    payment_method ENUM('cash', 'card', 'bank_transfer') NOT NULL DEFAULT 'cash',
-    status ENUM('completed', 'cancelled') NOT NULL DEFAULT 'completed',
+    payment_method ENUM(
+        'cash',
+        'card',
+        'bank_transfer'
+    ) NOT NULL DEFAULT 'cash',
+    status ENUM(
+        'completed',
+        'cancelled'
+    ) NOT NULL DEFAULT 'completed',
     created_by INT NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
@@ -157,7 +173,13 @@ CREATE TABLE sales (
         CHECK (grand_total >= 0),
 
     CONSTRAINT chk_sales_amount_paid
-        CHECK (amount_paid >= 0)
+        CHECK (amount_paid >= 0),
+
+    CONSTRAINT chk_sales_discount_limit
+        CHECK (discount <= subtotal),
+
+    CONSTRAINT chk_sales_paid_limit
+        CHECK (amount_paid <= grand_total)
 );
 
 CREATE TABLE sale_items (
