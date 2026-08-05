@@ -129,6 +129,12 @@ class DashboardView:
             )
             return
 
+        if module_name == "Reports":
+            from app.views.report_view import ReportView
+
+            ReportView(self.root)
+            return
+
         print(f"Opening module: {module_name}")
 
     def logout(self) -> None:
