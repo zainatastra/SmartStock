@@ -120,6 +120,15 @@ class DashboardView:
             )
             return
 
+        if module_name == "Sales and Invoices":
+            from app.views.sale_view import SaleView
+
+            SaleView(
+                self.root,
+                self.user,
+            )
+            return
+
         print(f"Opening module: {module_name}")
 
     def logout(self) -> None:
