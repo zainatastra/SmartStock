@@ -87,6 +87,12 @@ class DashboardView:
         logout_button.pack(pady=30)
 
     def open_module(self, module_name: str) -> None:
+        if module_name == "Products":
+            from app.views.product_view import ProductView
+
+            ProductView(self.root)
+            return
+
         if module_name == "Categories":
             from app.views.category_view import CategoryView
 
