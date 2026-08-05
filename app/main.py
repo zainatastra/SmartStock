@@ -1,33 +1,35 @@
 import tkinter as tk
-from tkinter import ttk
+from tkinter import messagebox
+
+from app.config.database import Database
+from app.views.dashboard_view import DashboardView
+from app.views.login_view import LoginView
+
+
+def open_dashboard(root: tk.Tk, user: dict) -> None:
+    DashboardView(root, user)
 
 
 def main() -> None:
+    connection_ok = Database.test_connection()
+
     root = tk.Tk()
     root.title("SmartStock – Inventory and Sales Management System")
     root.geometry("1100x700")
     root.minsize(900, 600)
 
-    title_label = ttk.Label(
-        root,
-        text="SmartStock",
-        font=("Arial", 26, "bold"),
-    )
-    title_label.pack(pady=(60, 10))
+    if not connection_ok:
+        messagebox.showerror(
+            "Database Connection Error",
+            "SmartStock could not connect to the MySQL database.",
+        )
+        root.destroy()
+        return
 
-    student_label = ttk.Label(
+    LoginView(
         root,
-        text="ZAIN UL ABIDEEN - FA21-BSSE-177",
-        font=("Arial", 11),
+        lambda user: open_dashboard(root, user),
     )
-    student_label.pack()
-
-    status_label = ttk.Label(
-        root,
-        text="Application setup completed successfully.",
-        font=("Arial", 12),
-    )
-    status_label.pack(pady=30)
 
     root.mainloop()
 
