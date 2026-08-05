@@ -1,8 +1,13 @@
 import tkinter as tk
-from tkinter import ttk
+from tkinter import messagebox, ttk
 
 
 class DashboardView:
+    ADMIN_ONLY_MODULES = {
+        "Reports",
+        "User Management",
+    }
+
     def __init__(
         self,
         root: tk.Tk,
@@ -17,15 +22,23 @@ class DashboardView:
         self.root.geometry("1100x700")
         self.root.minsize(900, 600)
 
-        self.frame = ttk.Frame(root, padding=30)
-        self.frame.pack(fill="both", expand=True)
+        self.frame = ttk.Frame(
+            root,
+            padding=30,
+        )
+        self.frame.pack(
+            fill="both",
+            expand=True,
+        )
 
         title_label = ttk.Label(
             self.frame,
             text="SmartStock Dashboard",
             font=("Arial", 24, "bold"),
         )
-        title_label.pack(pady=(20, 8))
+        title_label.pack(
+            pady=(20, 8),
+        )
 
         welcome_label = ttk.Label(
             self.frame,
@@ -39,16 +52,22 @@ class DashboardView:
             text=f"Role: {user['role'].title()}",
             font=("Arial", 11),
         )
-        role_label.pack(pady=(4, 25))
+        role_label.pack(
+            pady=(4, 25),
+        )
 
         student_label = ttk.Label(
             self.frame,
             text="ZAIN UL ABIDEEN - FA21-BSSE-177",
             font=("Arial", 9),
         )
-        student_label.pack(pady=(0, 25))
+        student_label.pack(
+            pady=(0, 25),
+        )
 
-        menu_frame = ttk.Frame(self.frame)
+        menu_frame = ttk.Frame(
+            self.frame,
+        )
         menu_frame.pack()
 
         modules = [
@@ -58,16 +77,24 @@ class DashboardView:
             "Customers",
             "Stock Management",
             "Sales and Invoices",
-            "Reports",
-            "User Management",
         ]
+
+        if self.is_admin():
+            modules.extend(
+                [
+                    "Reports",
+                    "User Management",
+                ]
+            )
 
         for index, module_name in enumerate(modules):
             button = ttk.Button(
                 menu_frame,
                 text=module_name,
                 width=24,
-                command=lambda name=module_name: self.open_module(name),
+                command=lambda name=module_name: self.open_module(
+                    name
+                ),
             )
 
             button.grid(
@@ -84,31 +111,58 @@ class DashboardView:
             text="Logout",
             command=self.logout,
         )
-        logout_button.pack(pady=30)
+        logout_button.pack(
+            pady=30,
+        )
 
-    def open_module(self, module_name: str) -> None:
+    def is_admin(self) -> bool:
+        return self.user.get("role") == "admin"
+
+    def open_module(
+        self,
+        module_name: str,
+    ) -> None:
+        if (
+            module_name in self.ADMIN_ONLY_MODULES
+            and not self.is_admin()
+        ):
+            messagebox.showwarning(
+                "Access Denied",
+                "Only administrators can access this module.",
+                parent=self.root,
+            )
+            return
+
         if module_name == "Products":
             from app.views.product_view import ProductView
 
-            ProductView(self.root)
+            ProductView(
+                self.root
+            )
             return
 
         if module_name == "Categories":
             from app.views.category_view import CategoryView
 
-            CategoryView(self.root)
+            CategoryView(
+                self.root
+            )
             return
 
         if module_name == "Suppliers":
             from app.views.supplier_view import SupplierView
 
-            SupplierView(self.root)
+            SupplierView(
+                self.root
+            )
             return
 
         if module_name == "Customers":
             from app.views.customer_view import CustomerView
 
-            CustomerView(self.root)
+            CustomerView(
+                self.root
+            )
             return
 
         if module_name == "Stock Management":
@@ -132,7 +186,9 @@ class DashboardView:
         if module_name == "Reports":
             from app.views.report_view import ReportView
 
-            ReportView(self.root)
+            ReportView(
+                self.root
+            )
             return
 
         if module_name == "User Management":
@@ -146,7 +202,11 @@ class DashboardView:
             )
             return
 
-        print(f"Opening module: {module_name}")
+        messagebox.showinfo(
+            "Module Unavailable",
+            f"The {module_name} module is not available.",
+            parent=self.root,
+        )
 
     def logout(self) -> None:
         self.frame.destroy()
@@ -158,7 +218,10 @@ class DashboardView:
             self.open_dashboard,
         )
 
-    def open_dashboard(self, user: dict) -> None:
+    def open_dashboard(
+        self,
+        user: dict,
+    ) -> None:
         DashboardView(
             self.root,
             user,
