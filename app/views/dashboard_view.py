@@ -135,6 +135,17 @@ class DashboardView:
             ReportView(self.root)
             return
 
+        if module_name == "User Management":
+            from app.views.user_management_view import (
+                UserManagementView,
+            )
+
+            UserManagementView(
+                self.root,
+                self.user,
+            )
+            return
+
         print(f"Opening module: {module_name}")
 
     def logout(self) -> None:
