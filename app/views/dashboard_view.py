@@ -111,6 +111,15 @@ class DashboardView:
             CustomerView(self.root)
             return
 
+        if module_name == "Stock Management":
+            from app.views.stock_view import StockView
+
+            StockView(
+                self.root,
+                self.user,
+            )
+            return
+
         print(f"Opening module: {module_name}")
 
     def logout(self) -> None:
