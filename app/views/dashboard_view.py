@@ -93,6 +93,12 @@ class DashboardView:
             CategoryView(self.root)
             return
 
+        if module_name == "Suppliers":
+            from app.views.supplier_view import SupplierView
+
+            SupplierView(self.root)
+            return
+
         print(f"Opening module: {module_name}")
 
     def logout(self) -> None:
